@@ -109,6 +109,7 @@ class NotificationService {
                     parentFirstName: '',
                     parentLastName: '',
                     parentPhone: '',
+                    telegramId: null,
                   ),
             );
 

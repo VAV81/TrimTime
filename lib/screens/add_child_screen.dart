@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import '../services/database_service.dart';
+import '../models/child.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 class AppStrings {
   static const addChildTitle = 'Добавить ребенка';
+  static const editChildTitle = 'Редактировать ребенка';
   static const childData = 'Данные ребенка';
   static const parentData = 'Данные родителя';
   static const save = 'Сохранить';
+  static const update = 'Обновить';
   static const saveError = 'Ошибка сохранения:';
+  static const updateError = 'Ошибка обновления:';
 }
 
 class AddChildScreen extends StatefulWidget {
-  const AddChildScreen({super.key});
+  final Child? child; // Если передан ребенок, то режим редактирования
+
+  const AddChildScreen({super.key, this.child});
 
   @override
   State<AddChildScreen> createState() => _AddChildScreenState();
@@ -34,10 +40,33 @@ class _AddChildScreenState extends State<AddChildScreen> {
 
   bool _isLoading = false;
 
+  // Проверяем, редактируем ли существующего ребенка
+  bool get isEditing => widget.child != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Если редактируем, заполняем поля данными ребенка
+    if (isEditing) {
+      final child = widget.child!;
+      name = child.name;
+      age = child.age;
+      diagnosis = child.diagnosis ?? '';
+      parentFirstName = child.parentFirstName;
+      parentLastName = child.parentLastName;
+      parentPhone = child.parentPhone;
+      telegramId = child.telegramId ?? '';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.addChildTitle)),
+      appBar: AppBar(
+        title: Text(
+          isEditing ? AppStrings.editChildTitle : AppStrings.addChildTitle,
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Card(
@@ -67,6 +96,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
+                    initialValue: name,
                     decoration: InputDecoration(
                       labelText: 'Имя ребенка*',
                       prefixIcon: Icon(Icons.person_outline),
@@ -80,6 +110,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    initialValue: isEditing ? age.toString() : '',
                     decoration: InputDecoration(
                       labelText: 'Возраст*',
                       prefixIcon: Icon(Icons.cake_outlined),
@@ -95,6 +126,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    initialValue: diagnosis,
                     decoration: InputDecoration(
                       labelText: 'Диагноз (необязательно)',
                       prefixIcon: Icon(Icons.healing_outlined),
@@ -122,6 +154,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
+                    initialValue: parentFirstName,
                     decoration: InputDecoration(
                       labelText: 'Имя родителя*',
                       prefixIcon: Icon(Icons.person),
@@ -135,6 +168,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    initialValue: parentLastName,
                     decoration: InputDecoration(
                       labelText: 'Фамилия родителя*',
                       prefixIcon: Icon(Icons.person_outline),
@@ -148,6 +182,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    initialValue: parentPhone,
                     decoration: InputDecoration(
                       labelText: 'Телефон родителя*',
                       prefixIcon: Icon(Icons.phone),
@@ -166,6 +201,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    initialValue: telegramId,
                     decoration: InputDecoration(
                       labelText: 'Telegram ID (для уведомлений)',
                       prefixIcon: Icon(Icons.alternate_email),
@@ -193,9 +229,9 @@ class _AddChildScreenState extends State<AddChildScreen> {
                                 ),
                               )
                               : const Icon(Icons.save_alt),
-                      label: const Text(
-                        AppStrings.save,
-                        style: TextStyle(fontSize: 18),
+                      label: Text(
+                        isEditing ? AppStrings.update : AppStrings.save,
+                        style: const TextStyle(fontSize: 18),
                       ),
                       style: ElevatedButton.styleFrom(
                         shape: RoundedRectangleBorder(
@@ -224,22 +260,41 @@ class _AddChildScreenState extends State<AddChildScreen> {
 
     try {
       final db = Provider.of<DatabaseService>(context, listen: false);
-      await db.addChild(
-        name,
-        age,
-        diagnosis,
-        parentFirstName,
-        parentLastName,
-        parentPhone,
-        telegramId.isEmpty ? null : telegramId,
-      );
+
+      if (isEditing) {
+        // Режим редактирования
+        await db.updateChild(
+          widget.child!.id,
+          name,
+          age,
+          diagnosis,
+          parentFirstName,
+          parentLastName,
+          parentPhone,
+          telegramId.isEmpty ? null : telegramId,
+        );
+      } else {
+        // Режим добавления
+        await db.addChild(
+          name,
+          age,
+          diagnosis,
+          parentFirstName,
+          parentLastName,
+          parentPhone,
+          telegramId.isEmpty ? null : telegramId,
+        );
+      }
+
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppStrings.saveError} ${e.toString()}')),
-      );
+      final errorMessage =
+          isEditing ? AppStrings.updateError : AppStrings.saveError;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('$errorMessage ${e.toString()}')));
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);

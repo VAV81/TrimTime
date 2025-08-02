@@ -132,91 +132,114 @@ class HomeScreen extends StatelessWidget {
                     vertical: 6,
                   ),
                   elevation: 2,
-                  child: ExpansionTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.blue[100],
-                      child: Text(
-                        child.name.isNotEmpty ? child.name[0] : '?',
-                        style: const TextStyle(color: Colors.blue),
-                      ),
-                    ),
-                    title: Text(
-                      child.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Row(
-                      children: [
-                        Icon(Icons.cake, size: 16, color: Colors.grey[600]),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${child.age} лет',
-                          style: const TextStyle(fontSize: 13),
+                  child: InkWell(
+                    onLongPress: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddChildScreen(child: child),
                         ),
-                        if (child.diagnosis?.isNotEmpty == true) ...[
-                          const SizedBox(width: 12),
-                          Icon(Icons.healing, size: 16, color: Colors.green),
+                      );
+                    },
+                    child: ExpansionTile(
+                      leading: CircleAvatar(
+                        backgroundColor: Colors.blue[100],
+                        child: Text(
+                          child.name.isNotEmpty ? child.name[0] : '?',
+                          style: const TextStyle(color: Colors.blue),
+                        ),
+                      ),
+                      title: Text(
+                        child.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Row(
+                        children: [
+                          Icon(Icons.cake, size: 16, color: Colors.grey[600]),
                           const SizedBox(width: 4),
                           Text(
-                            child.diagnosis!,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: Colors.green,
-                            ),
+                            '${child.age} лет',
+                            style: const TextStyle(fontSize: 13),
                           ),
+                          if (child.diagnosis?.isNotEmpty == true) ...[
+                            const SizedBox(width: 12),
+                            Icon(Icons.healing, size: 16, color: Colors.green),
+                            const SizedBox(width: 4),
+                            Text(
+                              child.diagnosis!,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
                         ],
+                      ),
+                      trailing: const Icon(Icons.expand_more),
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.person, color: Colors.blue),
+                          title: Text(
+                            'Родитель: ${child.parentFirstName} ${child.parentLastName}',
+                          ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Телефон: ${child.parentPhone}'),
+                              if (child.telegramId?.isNotEmpty == true)
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.alternate_email,
+                                      size: 14,
+                                      color: Colors.green,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Telegram: ${child.telegramId}',
+                                      style: const TextStyle(
+                                        color: Colors.green,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              if (child.telegramId?.isEmpty != false)
+                                const Row(
+                                  children: [
+                                    Icon(
+                                      Icons.notifications_off,
+                                      size: 14,
+                                      color: Colors.orange,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Уведомления отключены',
+                                      style: TextStyle(
+                                        color: Colors.orange,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.edit, color: Colors.blue),
+                            onPressed: () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => AddChildScreen(child: child),
+                                ),
+                              );
+                              // Результат уже обновится автоматически через StreamBuilder
+                            },
+                          ),
+                        ),
                       ],
                     ),
-                    trailing: const Icon(Icons.expand_more),
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.person, color: Colors.blue),
-                        title: Text(
-                          'Родитель: ${child.parentFirstName} ${child.parentLastName}',
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Телефон: ${child.parentPhone}'),
-                            if (child.telegramId?.isNotEmpty == true)
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.alternate_email,
-                                    size: 14,
-                                    color: Colors.green,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'Telegram: ${child.telegramId}',
-                                    style: const TextStyle(
-                                      color: Colors.green,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            if (child.telegramId?.isEmpty != false)
-                              const Row(
-                                children: [
-                                  Icon(
-                                    Icons.notifications_off,
-                                    size: 14,
-                                    color: Colors.orange,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Уведомления отключены',
-                                    style: TextStyle(
-                                      color: Colors.orange,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               );

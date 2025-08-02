@@ -212,6 +212,29 @@ class DatabaseService {
     }
   }
 
+  // Обновить данные ребенка
+  Future<void> updateChild(
+    String childId,
+    String name,
+    int age,
+    String? diagnosis,
+    String parentFirstName,
+    String parentLastName,
+    String parentPhone,
+    String? telegramId,
+  ) async {
+    return await childrenCollection.doc(childId).update({
+      'name': name,
+      'age': age,
+      'diagnosis': diagnosis,
+      'parentFirstName': parentFirstName,
+      'parentLastName': parentLastName,
+      'parentPhone': parentPhone,
+      'telegramId': telegramId,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   // Удалить ребенка
   Future<void> deleteChild(String childId) async {
     return await childrenCollection.doc(childId).delete();
