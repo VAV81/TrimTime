@@ -173,7 +173,48 @@ class HomeScreen extends StatelessWidget {
                         title: Text(
                           'Родитель: ${child.parentFirstName} ${child.parentLastName}',
                         ),
-                        subtitle: Text('Телефон: ${child.parentPhone}'),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Телефон: ${child.parentPhone}'),
+                            if (child.telegramId?.isNotEmpty == true)
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.alternate_email,
+                                    size: 14,
+                                    color: Colors.green,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Telegram: ${child.telegramId}',
+                                    style: const TextStyle(
+                                      color: Colors.green,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (child.telegramId?.isEmpty != false)
+                              const Row(
+                                children: [
+                                  Icon(
+                                    Icons.notifications_off,
+                                    size: 14,
+                                    color: Colors.orange,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Уведомления отключены',
+                                    style: TextStyle(
+                                      color: Colors.orange,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

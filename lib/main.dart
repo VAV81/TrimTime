@@ -11,6 +11,7 @@ import 'screens/auth/auth_wrapper.dart';
 import 'providers/auth_provider.dart';
 import 'repositories/auth_repository.dart';
 import 'services/database_service.dart';
+import 'services/notification_service.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
@@ -24,19 +25,29 @@ class SplashApp extends StatelessWidget {
   Future<Widget> _initApp() async {
     await Firebase.initializeApp();
     await initializeDateFormatting('ru_RU', null);
+
+    // Инициализируем напоминания для существующих занятий
+    try {
+      await NotificationService.scheduleAllFutureReminders();
+    } catch (e) {
+      print('Ошибка инициализации напоминаний: $e');
+    }
+
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => AuthProvider(
-            AuthRepository(
-              FirebaseAuth.instance,
-              const FlutterSecureStorage(),
-            ),
-          ),
+          create:
+              (_) => AuthProvider(
+                AuthRepository(
+                  FirebaseAuth.instance,
+                  const FlutterSecureStorage(),
+                ),
+              ),
         ),
         ProxyProvider<AuthProvider, DatabaseService>(
-          update: (_, authProvider, __) =>
-              DatabaseService(uid: authProvider.user?.id ?? ''),
+          update:
+              (_, authProvider, __) =>
+                  DatabaseService(uid: authProvider.user?.id ?? ''),
         ),
       ],
       child: const MyApp(),
@@ -51,7 +62,8 @@ class SplashApp extends StatelessWidget {
       home: FutureBuilder<Widget>(
         future: _initApp(),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+          if (snapshot.connectionState == ConnectionState.done &&
+              snapshot.hasData) {
             return snapshot.data!;
           }
           return const SplashScreen();

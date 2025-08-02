@@ -82,7 +82,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 return Center(
                   child: Text(
                     text,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 );
               },
@@ -103,7 +106,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               builder: (context, scheduleSnapshot) {
                 if (scheduleSnapshot.hasError) {
                   return Center(
-                    child: Text('${AppStrings.errorLoading} ${scheduleSnapshot.error}'),
+                    child: Text(
+                      '${AppStrings.errorLoading} ${scheduleSnapshot.error}',
+                    ),
                   );
                 }
 
@@ -116,7 +121,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   builder: (context, childrenSnapshot) {
                     if (childrenSnapshot.hasError) {
                       return Center(
-                        child: Text('${AppStrings.errorLoadingChildren} ${childrenSnapshot.error}'),
+                        child: Text(
+                          '${AppStrings.errorLoadingChildren} ${childrenSnapshot.error}',
+                        ),
                       );
                     }
 
@@ -163,12 +170,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             !(isPast || isCurrentTimePassed);
 
                         // --- Новый компактный UI для свободных слотов ---
-                        if (matchingSchedule.participants.isEmpty && isSlotAvailable) {
+                        if (matchingSchedule.participants.isEmpty &&
+                            isSlotAvailable) {
                           return Card(
-                            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
                             color: Colors.green[50],
                             child: ListTile(
-                              leading: Icon(Icons.access_time, color: Colors.green[700]),
+                              leading: Icon(
+                                Icons.access_time,
+                                color: Colors.green[700],
+                              ),
                               title: Text(
                                 '${slot.hour}:00',
                                 style: TextStyle(
@@ -178,10 +192,16 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                               ),
                               subtitle: const Text(
                                 AppStrings.free,
-                                style: TextStyle(color: Colors.green, fontSize: 13),
+                                style: TextStyle(
+                                  color: Colors.green,
+                                  fontSize: 13,
+                                ),
                               ),
                               trailing: IconButton(
-                                icon: const Icon(Icons.person_add_alt_1, color: Colors.blue),
+                                icon: const Icon(
+                                  Icons.person_add_alt_1,
+                                  color: Colors.blue,
+                                ),
                                 tooltip: AppStrings.book,
                                 onPressed: () async {
                                   try {
@@ -190,24 +210,35 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                         context,
                                       ).showSnackBar(
                                         const SnackBar(
-                                          content: Text(AppStrings.addChildFirst),
+                                          content: Text(
+                                            AppStrings.addChildFirst,
+                                          ),
                                         ),
                                       );
                                       return;
                                     }
 
-                                    final selectedChild = await showDialog<Child>(
-                                      context: context,
-                                      builder: (context) => SimpleDialog(
-                                        title: const Text('Выберите ребенка'),
-                                        children: children.map<Widget>((c) {
-                                          return SimpleDialogOption(
-                                            onPressed: () => Navigator.pop(context, c),
-                                            child: Text(c.name),
-                                          );
-                                        }).toList(),
-                                      ),
-                                    );
+                                    final selectedChild =
+                                        await showDialog<Child>(
+                                          context: context,
+                                          builder:
+                                              (context) => SimpleDialog(
+                                                title: const Text(
+                                                  'Выберите ребенка',
+                                                ),
+                                                children:
+                                                    children.map<Widget>((c) {
+                                                      return SimpleDialogOption(
+                                                        onPressed:
+                                                            () => Navigator.pop(
+                                                              context,
+                                                              c,
+                                                            ),
+                                                        child: Text(c.name),
+                                                      );
+                                                    }).toList(),
+                                              ),
+                                        );
 
                                     if (selectedChild != null && mounted) {
                                       await db.bookSession(
@@ -237,15 +268,30 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         // --- Новый компактный UI для занятых слотов ---
                         if (matchingSchedule.participants.isNotEmpty) {
                           return Card(
-                            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                            color: isSlotAvailable ? Colors.blue[50] : Colors.grey[200],
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            color:
+                                isSlotAvailable
+                                    ? Colors.blue[50]
+                                    : Colors.grey[200],
                             child: ListTile(
-                              leading: Icon(Icons.event_available, color: isSlotAvailable ? Colors.blue[700] : Colors.grey),
+                              leading: Icon(
+                                Icons.event_available,
+                                color:
+                                    isSlotAvailable
+                                        ? Colors.blue[700]
+                                        : Colors.grey,
+                              ),
                               title: Text(
                                 '${slot.hour}:00',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: isSlotAvailable ? Colors.blue[900] : Colors.grey,
+                                  color:
+                                      isSlotAvailable
+                                          ? Colors.blue[900]
+                                          : Colors.grey,
                                 ),
                               ),
                               trailing: SizedBox(
@@ -254,57 +300,95 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   scrollDirection: Axis.horizontal,
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
-                                    children: matchingSchedule.participants.map<Widget>((pid) {
-                                      final parts = pid.split('/');
-                                      final childId = parts[1];
-                                      final child = children.firstWhere(
-                                        (c) => c.id == childId,
-                                        orElse: () => Child(
-                                          id: '',
-                                          name: 'Неизвестный ребенок',
-                                          age: 0,
-                                          parentId: '',
-                                          parentFirstName: '',
-                                          parentLastName: '',
-                                          parentPhone: '',
-                                        ),
-                                      );
-                                      return Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                                        child: Chip(
-                                          avatar: CircleAvatar(
-                                            backgroundColor: Colors.blue[200],
-                                            child: Text(child.name.isNotEmpty ? child.name[0] : '?', style: const TextStyle(color: Colors.white)),
-                                          ),
-                                          label: Text(child.name, style: const TextStyle(fontSize: 13)),
-                                          deleteIcon: isSlotAvailable && pid == matchingSchedule.participants.first && pid.startsWith('${db.uid}/')
-                                              ? const Icon(Icons.cancel)
-                                              : null,
-                                          onDeleted: isSlotAvailable && pid == matchingSchedule.participants.first && pid.startsWith('${db.uid}/')
-                                              ? () async {
-                                                  try {
-                                                    await db.cancelBooking(
-                                                      matchingSchedule.id,
-                                                      pid,
-                                                    );
-                                                  } catch (e) {
-                                                    if (mounted) {
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        SnackBar(
-                                                          content: Text(
-                                                            '${AppStrings.error} ${e.toString()}',
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }
-                                                  }
-                                                }
-                                              : null,
-                                        ),
-                                      );
-                                    }).toList(),
+                                    children:
+                                        matchingSchedule.participants.map<
+                                          Widget
+                                        >((pid) {
+                                          final parts = pid.split('/');
+                                          final childId = parts[1];
+                                          final child = children.firstWhere(
+                                            (c) => c.id == childId,
+                                            orElse:
+                                                () => Child(
+                                                  id: '',
+                                                  name: 'Неизвестный ребенок',
+                                                  age: 0,
+                                                  parentId: '',
+                                                  parentFirstName: '',
+                                                  parentLastName: '',
+                                                  parentPhone: '',
+                                                  telegramId: null,
+                                                ),
+                                          );
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 2,
+                                            ),
+                                            child: Chip(
+                                              avatar: CircleAvatar(
+                                                backgroundColor:
+                                                    Colors.blue[200],
+                                                child: Text(
+                                                  child.name.isNotEmpty
+                                                      ? child.name[0]
+                                                      : '?',
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                  ),
+                                                ),
+                                              ),
+                                              label: Text(
+                                                child.name,
+                                                style: const TextStyle(
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                              deleteIcon:
+                                                  isSlotAvailable &&
+                                                          pid ==
+                                                              matchingSchedule
+                                                                  .participants
+                                                                  .first &&
+                                                          pid.startsWith(
+                                                            '${db.uid}/',
+                                                          )
+                                                      ? const Icon(Icons.cancel)
+                                                      : null,
+                                              onDeleted:
+                                                  isSlotAvailable &&
+                                                          pid ==
+                                                              matchingSchedule
+                                                                  .participants
+                                                                  .first &&
+                                                          pid.startsWith(
+                                                            '${db.uid}/',
+                                                          )
+                                                      ? () async {
+                                                        try {
+                                                          await db
+                                                              .cancelBooking(
+                                                                matchingSchedule
+                                                                    .id,
+                                                                pid,
+                                                              );
+                                                        } catch (e) {
+                                                          if (mounted) {
+                                                            ScaffoldMessenger.of(
+                                                              context,
+                                                            ).showSnackBar(
+                                                              SnackBar(
+                                                                content: Text(
+                                                                  '${AppStrings.error} ${e.toString()}',
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }
+                                                        }
+                                                      }
+                                                      : null,
+                                            ),
+                                          );
+                                        }).toList(),
                                   ),
                                 ),
                               ),

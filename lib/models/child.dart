@@ -9,6 +9,7 @@ class Child {
   final String parentFirstName;
   final String parentLastName;
   final String parentPhone;
+  final String? telegramId;
 
   Child({
     required this.id,
@@ -19,6 +20,7 @@ class Child {
     required this.parentFirstName,
     required this.parentLastName,
     required this.parentPhone,
+    this.telegramId,
   });
 
   factory Child.fromMap(Map<String, dynamic> data, String id) {
@@ -31,6 +33,7 @@ class Child {
       parentFirstName: data['parentFirstName'],
       parentLastName: data['parentLastName'],
       parentPhone: data['parentPhone'],
+      telegramId: data['telegramId'],
     );
   }
 
@@ -43,6 +46,7 @@ class Child {
       'parentFirstName': parentFirstName,
       'parentLastName': parentLastName,
       'parentPhone': parentPhone,
+      'telegramId': telegramId,
       'createdAt': FieldValue.serverTimestamp(),
     };
   }

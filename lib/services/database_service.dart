@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/child.dart';
 import '../models/schedule.dart';
+import 'notification_service.dart';
 
 class DatabaseService {
   final String uid;
@@ -20,6 +21,7 @@ class DatabaseService {
     String parentFirstName,
     String parentLastName,
     String parentPhone,
+    String? telegramId,
   ) async {
     return await childrenCollection.add({
       'parentId': FirebaseAuth.instance.currentUser?.uid,
@@ -29,6 +31,7 @@ class DatabaseService {
       'parentFirstName': parentFirstName,
       'parentLastName': parentLastName,
       'parentPhone': parentPhone,
+      'telegramId': telegramId,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
@@ -118,6 +121,13 @@ class DatabaseService {
         throw Exception('Неверный формат ID участника');
       }
 
+      // Отменяем напоминание
+      final parts = participantId.split('/');
+      if (parts.length == 2) {
+        final childId = parts[1];
+        NotificationService.cancelReminder(scheduleId, childId);
+      }
+
       // Удаляем участника
       await schedulesCollection.doc(scheduleId).update({
         'participants': FieldValue.arrayRemove([participantId]),
@@ -173,6 +183,30 @@ class DatabaseService {
       await schedulesCollection.doc(scheduleId).update({
         'participants': FieldValue.arrayUnion([participantId]),
       });
+
+      // Планируем напоминание
+      try {
+        final childDoc = await childrenCollection.doc(childId).get();
+        if (childDoc.exists) {
+          final child = Child.fromMap(
+            childDoc.data() as Map<String, dynamic>,
+            childId,
+          );
+          final schedule = Schedule(
+            id: scheduleId,
+            date: date,
+            time: '${date.hour}:00',
+            type: 'individual',
+            maxParticipants: 1,
+            participants: [participantId],
+          );
+
+          await NotificationService.scheduleReminder(schedule, child);
+        }
+      } catch (e) {
+        print('Ошибка планирования напоминания: $e');
+        // Не прерываем выполнение, если не удалось запланировать напоминание
+      }
     } catch (e) {
       throw Exception('Ошибка записи: $e');
     }
