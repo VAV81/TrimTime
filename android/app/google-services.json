@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "610107170199",
+    "project_id": "logosphere-a9f1e",
+    "storage_bucket": "logosphere-a9f1e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:610107170199:android:d4e1783fbe943656ad78d2",
+        "android_client_info": {
+          "package_name": "com.example.logosphere"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAefDmNUzyH7RnnbSXMErKdFVKEGJ3XRSo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

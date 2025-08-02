@@ -1,0 +1,199 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import '../models/user.dart';
+import '../repositories/auth_repository.dart';
+
+class AuthProvider with ChangeNotifier {
+  final AuthRepository authRepository;
+
+  AppUser? _user;
+  bool _isLoading = false;
+
+  AuthProvider(this.authRepository) {
+    // Подписываемся на изменения состояния пользователя
+    authRepository.authStateChanges.listen((firebaseUser) async {
+      if (firebaseUser == null) {
+        _user = null;
+      } else {
+        final hasPin = await authRepository.hasPinForCurrentUser();
+        _user = AppUser.fromFirebase(firebaseUser, hasPin);
+      }
+      notifyListeners();
+    });
+  }
+
+  AppUser? get user => _user;
+  bool get isLoading => _isLoading;
+
+  Future<void> signInWithEmailAndPassword(String email, String password) async {
+    _setLoading(true);
+    try {
+      await authRepository.signInWithEmailAndPassword(email, password);
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> registerWithEmailAndPassword(
+    String email,
+    String password,
+  ) async {
+    _setLoading(true);
+    try {
+      await authRepository.registerWithEmailAndPassword(email, password);
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<bool> verifyPin(String pin) async {
+    return await authRepository.checkPin(pin);
+  }
+
+  Future<void> setupPin(String pin) async {
+    await authRepository.setPin(pin);
+    if (_user != null) {
+      _user = _user!.copyWith(hasPin: true);
+      notifyListeners();
+    }
+  }
+
+  Future<void> signOut() async {
+    await authRepository.signOut();
+    _user = null;
+    notifyListeners();
+  }
+
+  void _setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
+
+  Future<void> clearPin() async {
+    await authRepository.clearPin();
+  }
+}
+
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
+// ? Скрываем конфликтующий AuthProvider из Firebase
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'screens/auth/auth_wrapper.dart';
+import 'providers/auth_provider.dart';
+import 'repositories/auth_repository.dart';
+import 'services/database_service.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  await initializeDateFormatting('ru_RU', null);
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create:
+              (_) => AuthProvider(
+                AuthRepository(
+                  firebaseAuth: FirebaseAuth.instance,
+                  storage: const FlutterSecureStorage(),
+                ),
+              )..initialize(),
+        ),
+        ProxyProvider<AuthProvider, DatabaseService>(
+          update: (_, authProvider, __) {
+            final uid = authProvider.user?.id ?? '';
+            return DatabaseService(uid: uid);
+          },
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'ЛогоСфера',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
+      home: const AuthWrapper(),
+    );
+  }
+}
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class AuthRepository {
+  final FirebaseAuth _firebaseAuth;
+  final FlutterSecureStorage _storage;
+
+  AuthRepository(this._firebaseAuth, this._storage);
+
+  Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
+
+  // Проверяет, есть ли сохранённый PIN для текущего пользователя
+  Future<bool> hasPinForCurrentUser() async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return false;
+
+    final storedPin = await _storage.read(key: 'user_pin');
+    return storedPin != null;
+  }
+
+  // Сохраняет PIN только если пользователь авторизован
+  Future<void> setPin(String pin) async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) throw Exception("Пользователь не авторизован");
+
+    await _storage.write(key: 'user_pin', value: pin);
+  }
+
+  // Проверяет, совпадает ли введённый PIN с сохранённым
+  Future<bool> checkPin(String enteredPin) async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) return false;
+
+    final storedPin = await _storage.read(key: 'user_pin');
+    return storedPin == enteredPin;
+  }
+
+  // Очистка данных при выходе
+  Future<void> clearPin() async {
+    await _storage.delete(key: 'user_pin');
+  }
+
+  Future<void> signInWithEmailAndPassword(String email, String password) async {
+    await _firebaseAuth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  Future<void> registerWithEmailAndPassword(
+    String email,
+    String password,
+  ) async {
+    await _firebaseAuth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  Future<void> signOut() async {
+    await _firebaseAuth.signOut();
+    await _storage.delete(key: 'user_pin');
+  }
+}
