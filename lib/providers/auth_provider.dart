@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import '../models/user.dart';
 import '../repositories/auth_repository.dart';
 
@@ -9,27 +8,34 @@ class AuthProvider with ChangeNotifier {
 
   AuthProvider(this.authRepository) {
     // Подписываемся на изменения пользователя
-    authRepository.authStateChanges.listen((firebaseUser) async {
-      if (firebaseUser == null) {
+    authRepository.authStateChanges.listen((authState) {
+      final user = authState.session?.user;
+      if (user == null) {
         _user = null;
       } else {
-        _user = AppUser.fromFirebase(firebaseUser);
+        _user = AppUser.fromSupabase(user);
       }
       notifyListeners();
     });
+
+    // Инициализируем текущего пользователя
+    final currentUser = authRepository.currentUser;
+    if (currentUser != null) {
+      _user = AppUser.fromSupabase(currentUser);
+    }
   }
 
   AppUser? get user => _user;
 
-  Future<void> signInWithEmailAndPassword(String email, String password) async {
-    await authRepository.signInWithEmailAndPassword(email, password);
+  Future<void> signInWithPhoneAndPassword(String phone, String password) async {
+    await authRepository.signInWithPhoneAndPassword(phone, password);
   }
 
-  Future<void> registerWithEmailAndPassword(
-    String email,
+  Future<void> registerWithPhoneAndPassword(
+    String phone,
     String password,
   ) async {
-    await authRepository.registerWithEmailAndPassword(email, password);
+    await authRepository.registerWithPhoneAndPassword(phone, password);
   }
 
   Future<void> signOut() async {

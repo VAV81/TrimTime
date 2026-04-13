@@ -1,4 +1,4 @@
-import 'package:firebase_auth/firebase_auth.dart'; // содержит класс User
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
 class AppUser {
   final String id;
@@ -6,10 +6,10 @@ class AppUser {
 
   AppUser({required this.id, required this.email});
 
-  factory AppUser.fromFirebase(User firebaseUser) {
+  factory AppUser.fromSupabase(User supabaseUser) {
     return AppUser(
-      id: firebaseUser.uid,
-      email: firebaseUser.email ?? '',
+      id: supabaseUser.id,
+      email: supabaseUser.email ?? '',
     );
   }
 }

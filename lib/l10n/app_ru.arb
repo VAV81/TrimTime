@@ -1,0 +1,46 @@
+{
+  "@@locale": "ru",
+  "appTitle": "TrimTime",
+  "@appTitle": {
+    "description": "Название приложения"
+  },
+  "welcome": "Добро пожаловать в TrimTime!",
+  "@welcome": {
+    "description": "Приветственное сообщение"
+  },
+  "login": "Вход",
+  "loginTitle": "Вход в TrimTime",
+  "registration": "Регистрация",
+  "phoneNumber": "Номер телефона",
+  "password": "Пароль",
+  "enterPhone": "Введите номер телефона",
+  "phoneTooShort": "Номер телефона слишком короткий",
+  "passwordTooShort": "Слишком короткий пароль",
+  "signIn": "Войти",
+  "signOut": "Выйти",
+  "profile": "Профиль",
+  "home": "Главная",
+  "barbers": "Мастера",
+  "appointments": "Записи",
+  "findBarber": "Найти мастера",
+  "findBarberDescription": "Выберите мастера и запишитесь на услугу",
+  "myAppointments": "Мои записи",
+  "myAppointmentsDescription": "Просмотрите свои предстоящие записи",
+  "ourBarbers": "Наши мастера",
+  "selectBarber": "Выберите мастера",
+  "noBarbersAvailable": "Нет доступных мастеров",
+  "noAppointments": "Нет записей",
+  "roleNotDefined": "Роль пользователя не определена",
+  "error": "Ошибка",
+  "loading": "Загрузка...",
+  "cancel": "Отмена",
+  "save": "Сохранить",
+  "delete": "Удалить",
+  "edit": "Редактировать",
+  "close": "Закрыть",
+  "retry": "Повторить",
+  "errorOccurred": "Произошла ошибка",
+  "checkConnection": "Проверьте подключение к интернету",
+  "tryAgain": "Попробуйте еще раз"
+}
+

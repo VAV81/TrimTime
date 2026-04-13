@@ -1,30 +1,39 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../utils/phone_utils.dart';
 
 class AuthRepository {
-  final FirebaseAuth _firebaseAuth;
+  final SupabaseClient _supabase;
 
-  AuthRepository(this._firebaseAuth, _);
+  AuthRepository(this._supabase);
 
-  Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
+  Stream<AuthState> get authStateChanges => _supabase.auth.onAuthStateChange;
 
-  Future<void> signInWithEmailAndPassword(String email, String password) async {
-    await _firebaseAuth.signInWithEmailAndPassword(
+  User? get currentUser => _supabase.auth.currentUser;
+
+  /// Вход по номеру телефона и паролю
+  /// Создает временный email из телефона для Supabase Auth
+  Future<void> signInWithPhoneAndPassword(String phone, String password) async {
+    final email = PhoneUtils.createTempEmail(phone);
+    await _supabase.auth.signInWithPassword(
       email: email,
       password: password,
     );
   }
 
-  Future<void> registerWithEmailAndPassword(
-    String email,
+  /// Регистрация по номеру телефона и паролю
+  /// Создает временный email из телефона для Supabase Auth
+  Future<void> registerWithPhoneAndPassword(
+    String phone,
     String password,
   ) async {
-    await _firebaseAuth.createUserWithEmailAndPassword(
+    final email = PhoneUtils.createTempEmail(phone);
+    await _supabase.auth.signUp(
       email: email,
       password: password,
     );
   }
 
   Future<void> signOut() async {
-    await _firebaseAuth.signOut();
+    await _supabase.auth.signOut();
   }
 }

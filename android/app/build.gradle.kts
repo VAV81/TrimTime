@@ -1,13 +1,12 @@
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    id("com.google.gms.google-services") 
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
-    namespace = "com.example.logosphere"
-    compileSdk = 35
+    namespace = "com.trimtime.app"
+    compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     compileOptions {
@@ -20,9 +19,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.logosphere"
-        minSdk = 23 // ✅ Поднято до 23 для поддержки Firebase
-        targetSdk = 34
+        applicationId = "com.trimtime.app"
+        minSdk = flutter.minSdkVersion // ✅ Поднято до 23 для поддержки Firebase
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
     }
